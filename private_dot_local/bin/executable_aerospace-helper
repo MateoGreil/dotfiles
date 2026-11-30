@@ -48,7 +48,7 @@ TOML
   for ((i=1; i<=19; i++)); do
     if ((i<=10)); then key="alt-$((i%10))"; else key="alt-ctrl-$((i-10))"; fi
     ws=${key##*-}
-    printf "%s = 'workspace %d'\n%s-shift-%s = 'move-node-to-workspace %d'\n" "$key" "$i" "${key%-*}" "$ws" "$i"
+    printf "%s = 'exec-and-forget /bin/bash \"\$HOME/.local/bin/aerospace-helper\" smart-workspace %d'\n%s-shift-%s = 'move-node-to-workspace %d'\n" "$key" "$i" "${key%-*}" "$ws" "$i"
     printf "%s-cmd-%s = 'move-node-to-workspace --focus-follows-window %d'\n" "${key%-*}" "$ws" "$i"
   done
   printf '\n[mode.resize.binding]\n'
@@ -83,6 +83,15 @@ smart_focus() {
   local dir=${1:?direction requise}
   aerospace focus "$dir" --boundaries-action fail --fail-if-fullscreen --fail-if-macos-native-fullscreen \
     || aerospace focus-monitor "$dir"
+}
+
+smart_workspace() {
+  local ws=${1:?workspace requise}
+  if aerospace list-workspaces --all --format '%{workspace}' | grep -qx -- "$ws"; then
+    aerospace workspace "$ws"
+  else
+    aerospace summon-workspace "$ws"
+  fi
 }
 
 managed_copy() {
@@ -133,5 +142,6 @@ case ${1:-install} in
   terminal) terminal;;
   smart-move) smart_move "${2:-}";;
   smart-focus) smart_focus "${2:-}";;
-  *) printf 'Usage : aerospace-helper [install|--print-config|terminal|smart-(move|focus) <left|down|up|right>]\n' >&2; exit 2;;
+  smart-workspace) smart_workspace "${2:-}";;
+  *) printf 'Usage : aerospace-helper [install|--print-config|terminal|smart-(move|focus) <left|down|up|right>|smart-workspace <workspace>]\n' >&2; exit 2;;
 esac
