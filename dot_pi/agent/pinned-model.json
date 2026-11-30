@@ -1,5 +1,5 @@
 {
   "provider": "amazon-bedrock",
-  "model": "global.openai.gpt-6-luna",
-  "thinkingLevel": "xhigh"
+  "model": "global.zai.glm-5.3",
+  "thinkingLevel": "max"
 }
