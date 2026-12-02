@@ -14,15 +14,16 @@ default-root-container-orientation = 'auto'
 [gaps]
 inner.horizontal = 6
 inner.vertical = 6
-outer.left = 0
-outer.right = 0
-outer.top = 0
-outer.bottom = 0
+outer.left = 6
+outer.right = 6
+outer.top = 6
+outer.bottom = 6
 
 [mode.main.binding]
 alt-enter = 'exec-and-forget /bin/bash "$HOME/.local/bin/aerospace-helper" terminal'
 alt-shift-enter = 'exec-and-forget open -a Zen'
 alt-shift-n = 'exec-and-forget open -a Finder "$HOME"'
+alt-space = 'exec-and-forget /bin/bash "$HOME/.local/bin/aerospace-helper" spotlight'
 alt-g = 'split horizontal'
 alt-v = 'split vertical'
 alt-backspace = 'split opposite'
@@ -70,6 +71,10 @@ else
   tell application "Ghostty" to activate
 end if
 APPLESCRIPT
+}
+
+spotlight() {
+  osascript -e 'tell application "System Events" to key code 49 using {command down}'
 }
 
 smart_move() {
@@ -143,5 +148,6 @@ case ${1:-install} in
   smart-move) smart_move "${2:-}";;
   smart-focus) smart_focus "${2:-}";;
   smart-workspace) smart_workspace "${2:-}";;
-  *) printf 'Usage : aerospace-helper [install|--print-config|terminal|smart-(move|focus) <left|down|up|right>|smart-workspace <workspace>]\n' >&2; exit 2;;
+  spotlight) spotlight;;
+  *) printf 'Usage : aerospace-helper [install|--print-config|terminal|spotlight|smart-(move|focus) <left|down|up|right>|smart-workspace <workspace>]\n' >&2; exit 2;;
 esac

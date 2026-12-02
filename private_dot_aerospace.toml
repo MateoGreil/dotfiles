@@ -18,6 +18,7 @@ outer.bottom = 6
 alt-enter = 'exec-and-forget /bin/bash "$HOME/.local/bin/aerospace-helper" terminal'
 alt-shift-enter = 'exec-and-forget open -a Zen'
 alt-shift-n = 'exec-and-forget open -a Finder "$HOME"'
+alt-space = 'exec-and-forget /bin/bash "$HOME/.local/bin/aerospace-helper" spotlight'
 alt-g = 'split horizontal'
 alt-v = 'split vertical'
 alt-backspace = 'split opposite'
