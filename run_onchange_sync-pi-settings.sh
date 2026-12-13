@@ -41,7 +41,7 @@ STABLE='{
   "editorPaddingX": 1,
   "showHardwareCursor": false,
   "quietStartup": true,
-  "httpIdleTimeoutMs": 60000,
+  "httpIdleTimeoutMs": 300000,
   "enableInstallTelemetry": false,
   "hideThinkingBlock": false,
   "terminal": { "showImages": false },
