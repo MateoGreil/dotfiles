@@ -1,5 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { basename } from "node:path";
 
 type Block = { type?: string; text?: string };
@@ -33,7 +34,47 @@ function preview(message: Message | undefined): string {
   return line.length > 120 ? `${line.slice(0, 117)}…` : line;
 }
 
+let hostTty: string | null = null;
+
+function findHostTty(): string | undefined {
+  if (hostTty !== null) return hostTty || undefined;
+  let pid = process.pid;
+  let tty = "";
+  for (let i = 0; i < 32 && pid > 1; i++) {
+    const line = execFileSync("ps", ["-o", "ppid=,tty=", "-p", String(pid)], { encoding: "utf8" }).trim();
+    const match = /^(\d+)\s+(\S+)$/.exec(line);
+    if (!match) break;
+    if (match[2] !== "??" && match[2] !== "?") tty = `/dev/${match[2]}`;
+    pid = Number(match[1]);
+  }
+  hostTty = tty;
+  return tty || undefined;
+}
+
+function plainText(text: string): string {
+  return text.replace(/[\x00-\x1f\x7f]/g, "");
+}
+
+function notifyGhostty(title: string, body: string): boolean {
+  if (process.env.TMUX ?? process.env.STY) return false;
+  let tty: string | undefined;
+  try {
+    tty = findHostTty();
+  } catch {
+    return false;
+  }
+  if (!tty) return false;
+  try {
+    const safeTitle = plainText(title).replace(/;/g, ",");
+    writeFileSync(tty, `\x1b]777;notify;${safeTitle};${plainText(body)}\x07`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function notifyMac(title: string, body: string): void {
+  if (process.env.TERM_PROGRAM === "ghostty" && notifyGhostty(title, body)) return;
   execFile(
     "osascript",
     [
