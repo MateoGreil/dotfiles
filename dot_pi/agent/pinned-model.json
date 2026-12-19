@@ -1,5 +1,5 @@
 {
-  "provider": "amazon-bedrock",
-  "model": "global.openai.gpt-6.2-sol",
-  "thinkingLevel": "high"
+  "provider": "mistral",
+  "model": "mistral-5-flash",
+  "thinkingLevel": "max"
 }
