@@ -34,7 +34,14 @@ STABLE='{
     "npm:pi-nvim",
     "npm:pi-powerline-footer",
     "npm:pi-web-access",
-    "https://github.com/obra/superpowers"
+    "https://github.com/obra/superpowers",
+    {
+      "source": "git:github.com/g-cqd/pi-integrations",
+      "extensions": [
+        "src/domains/mistral/index.ts",
+        "src/domains/mistral-vibe/index.ts"
+      ]
+    }
   ],
   "compaction": { "enabled": true },
   "steeringMode": "all",
@@ -77,9 +84,18 @@ else
   LIVE='{}'
 fi
 
-# Deep merge: live first, STABLE overrides. jq '*' recurses into objects;
-# arrays are replaced wholesale (packages is repo-canonical). Runtime keys
-# (defaultModel, defaultProvider, defaultThinkingLevel, lastChangelogVersion)
-# are absent from STABLE and therefore preserved from the live file as-is.
-jq -n --argjson live "$LIVE" --argjson stable "$STABLE" '$live * $stable' \
-  > "$TARGET.tmp" && mv "$TARGET.tmp" "$TARGET"
+# Deep merge: live first, STABLE overrides; runtime keys are preserved.
+jq -n --argjson live "$LIVE" --argjson stable "$STABLE" '
+  def packageSource: if type == "object" then .source else . end;
+  ($live * $stable)
+  | .packages = (
+      reduce (($live.packages // []) + ($stable.packages // []))[] as $package
+        ([];
+          if ($package | packageSource) == "git:github.com/MateoGreil/pi-integrations" then .
+          elif any(.[]; packageSource == ($package | packageSource)) then
+            map(if packageSource == ($package | packageSource) then $package else . end)
+          else . + [$package]
+          end
+        )
+    )
+' > "$TARGET.tmp" && mv "$TARGET.tmp" "$TARGET"
