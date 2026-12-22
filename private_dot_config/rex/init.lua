@@ -1,0 +1,5 @@
+rex.bind("ctrl+alt+h", "pane.focus.left")
+rex.bind("ctrl+alt+j", "pane.focus.down")
+rex.bind("ctrl+alt+k", "pane.focus.up")
+rex.bind("ctrl+alt+l", "pane.focus.right")
+rex.bind("ctrl+alt+v", "pane.copy_mode.enter")
