@@ -13,11 +13,11 @@
 .pi/agent/settings.json
 
 # Repo meta-docs — these are the dotfiles repo's own guide/readme, NOT dotfiles.
-# Anchored with a leading slash so they only match the repo root and never the
-# legitimate, deployed .pi/agent/AGENTS.md or .claude/CLAUDE.md. Without this,
-# they land at ~/AGENTS.md and ~/CLAUDE.md and pollute the agent context of
-# every project under ~.
-/AGENTS.md
-/CLAUDE.md
-/README.md
-/screenshot*.png
+# Bare names only match the target root because patterns match full target
+# paths, never the legitimate, deployed .pi/agent/AGENTS.md or
+# .claude/CLAUDE.md. Without this, they land at ~/AGENTS.md and ~/CLAUDE.md
+# and pollute the agent context of every project under ~.
+AGENTS.md
+CLAUDE.md
+README.md
+screenshot*.png
