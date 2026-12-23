@@ -9,3 +9,5 @@ mouse-scroll-multiplier = precision:1.5,discrete:3
 # the focused surface's cwd, so terminals would otherwise reuse the last dir.
 working-directory = home
 window-inherit-working-directory = false
+tab-inherit-working-directory = false
+split-inherit-working-directory = false
